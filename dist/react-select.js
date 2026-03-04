@@ -1,8 +1,8 @@
 (function (global, factory) {
-	typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory(require('react-input-autosize'), require('classnames'), require('prop-types'), require('react'), require('react-dom')) :
-	typeof define === 'function' && define.amd ? define(['react-input-autosize', 'classnames', 'prop-types', 'react', 'react-dom'], factory) :
-	(global.Select = factory(global.AutosizeInput,global.classNames,global.PropTypes,global.React,global.ReactDOM));
-}(this, (function (AutosizeInput,classNames,PropTypes,React,reactDom) { 'use strict';
+	typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory(require('react-input-autosize'), require('classnames'), require('prop-types'), require('react')) :
+	typeof define === 'function' && define.amd ? define(['react-input-autosize', 'classnames', 'prop-types', 'react'], factory) :
+	(global.Select = factory(global.AutosizeInput,global.classNames,global.PropTypes,global.React));
+}(this, (function (AutosizeInput,classNames,PropTypes,React) { 'use strict';
 
 AutosizeInput = AutosizeInput && AutosizeInput.hasOwnProperty('default') ? AutosizeInput['default'] : AutosizeInput;
 classNames = classNames && classNames.hasOwnProperty('default') ? classNames['default'] : classNames;
@@ -125,27 +125,27 @@ var menuRenderer = function menuRenderer(_ref) {
 			'is-disabled': option.disabled
 		});
 
-			return React__default.createElement(
-				Option,
-				{
-					className: optionClass,
-					focusOption: focusOption,
-					innerRef: function innerRef(ref) {
-						if (onOptionRef) onOptionRef(ref, isFocused);
-					},
-					inputValue: inputValue,
-					instancePrefix: instancePrefix,
-					isDisabled: option.disabled,
+		return React__default.createElement(
+			Option,
+			{
+				className: optionClass,
+				focusOption: focusOption,
+				innerRef: function innerRef(ref) {
+					if (onOptionRef) onOptionRef(ref, isFocused);
+				},
+				inputValue: inputValue,
+				instancePrefix: instancePrefix,
+				isDisabled: option.disabled,
 				isFocused: isFocused,
 				isSelected: isSelected,
 				key: 'option-' + i + '-' + option[valueKey],
-					onFocus: onFocus,
-					onSelect: onSelect,
-					option: option,
-					optionIndex: i,
-					removeValue: removeValue,
-					selectValue: selectValue
-				},
+				onFocus: onFocus,
+				onSelect: onSelect,
+				option: option,
+				optionIndex: i,
+				removeValue: removeValue,
+				selectValue: selectValue
+			},
 			optionRenderer(option, i, inputValue)
 		);
 	});
@@ -1012,10 +1012,10 @@ var Select$1 = function (_React$Component) {
 					isOpen: false,
 					isPseudoFocused: this.state.isFocused && !this.props.multi
 				});
-				}
-				this.hasScrolledToOption = false;
-				this.focused = null;
 			}
+			this.hasScrolledToOption = false;
+			this.focused = null;
+		}
 	}, {
 		key: 'handleInputFocus',
 		value: function handleInputFocus(event) {
@@ -1225,6 +1225,15 @@ var Select$1 = function (_React$Component) {
 		key: 'getOptionLabel',
 		value: function getOptionLabel(op) {
 			return op[this.props.labelKey];
+		}
+	}, {
+		key: 'getFocusedOptionNode',
+		value: function getFocusedOptionNode() {
+			if (!this.menu) return null;
+			if (this.focused && this.menu.contains(this.focused)) {
+				return this.focused;
+			}
+			return this.menu.querySelector('.Select-option.is-focused');
 		}
 
 		/**
@@ -1704,26 +1713,17 @@ var Select$1 = function (_React$Component) {
 				return options;
 			}
 		}
-		}, {
-			key: 'getFocusedOptionNode',
-			value: function getFocusedOptionNode() {
-				if (!this.menu) return null;
-				if (this.focused && this.menu.contains(this.focused)) {
-					return this.focused;
-				}
-				return this.menu.querySelector('.Select-option.is-focused');
+	}, {
+		key: 'onOptionRef',
+		value: function onOptionRef(ref, isFocused) {
+			var optionNode = ref && ref.nodeType === 1 ? ref : null;
+			if (isFocused) {
+				this.focused = optionNode;
+			} else if (this.focused === optionNode) {
+				this.focused = null;
 			}
-		}, {
-			key: 'onOptionRef',
-			value: function onOptionRef(ref, isFocused) {
-				var optionNode = ref && ref.nodeType === 1 ? ref : null;
-				if (isFocused) {
-					this.focused = optionNode;
-				} else if (this.focused === optionNode) {
-					this.focused = null;
-				}
-			}
-		}, {
+		}
+	}, {
 		key: 'renderMenu',
 		value: function renderMenu(options, valueArray, focusedOption) {
 			if (options && options.length) {
@@ -1765,21 +1765,21 @@ var Select$1 = function (_React$Component) {
 				var value = valueArray.map(function (i) {
 					return stringifyValue(i[_this7.props.valueKey]);
 				}).join(this.props.delimiter);
-					return React__default.createElement('input', {
-						disabled: this.props.disabled,
-						name: this.props.name,
-						type: 'hidden',
-						value: value
-					});
+				return React__default.createElement('input', {
+					disabled: this.props.disabled,
+					name: this.props.name,
+					type: 'hidden',
+					value: value
+				});
 			}
 			return valueArray.map(function (item, index) {
-					return React__default.createElement('input', {
-						disabled: _this7.props.disabled,
-						key: 'hidden.' + index,
-						name: _this7.props.name,
-						type: 'hidden',
-						value: stringifyValue(item[_this7.props.valueKey])
-					});
+				return React__default.createElement('input', {
+					disabled: _this7.props.disabled,
+					key: 'hidden.' + index,
+					name: _this7.props.name,
+					type: 'hidden',
+					value: stringifyValue(item[_this7.props.valueKey])
+				});
 			});
 		}
 	}, {
@@ -1821,8 +1821,8 @@ var Select$1 = function (_React$Component) {
 
 			return React__default.createElement(
 				'div',
-				{ ref: function ref(_ref5) {
-						return _this8.menuContainer = _ref5;
+				{ ref: function ref(_ref4) {
+						return _this8.menuContainer = _ref4;
 					}, className: 'Select-menu-outer', style: this.props.menuContainerStyle },
 				React__default.createElement(
 					'div',
@@ -1831,8 +1831,8 @@ var Select$1 = function (_React$Component) {
 						id: this._instancePrefix + '-list',
 						onMouseDown: this.handleMouseDownOnMenu,
 						onScroll: this.handleMenuScroll,
-						ref: function ref(_ref4) {
-							return _this8.menu = _ref4;
+						ref: function ref(_ref3) {
+							return _this8.menu = _ref3;
 						},
 						role: 'listbox',
 						style: this.props.menuStyle,
@@ -1884,16 +1884,16 @@ var Select$1 = function (_React$Component) {
 
 			return React__default.createElement(
 				'div',
-				{ ref: function ref(_ref7) {
-						return _this9.wrapper = _ref7;
+				{ ref: function ref(_ref6) {
+						return _this9.wrapper = _ref6;
 					},
 					className: className,
 					style: this.props.wrapperStyle },
 				this.renderHiddenField(valueArray),
 				React__default.createElement(
 					'div',
-					{ ref: function ref(_ref6) {
-							return _this9.control = _ref6;
+					{ ref: function ref(_ref5) {
+							return _this9.control = _ref5;
 						},
 						className: 'Select-control',
 						onKeyDown: this.handleKeyDown,
