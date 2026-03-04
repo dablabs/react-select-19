@@ -19,7 +19,7 @@ var CitiesField = createClass({
 		return (
 			<div className="section">
 				<h3 className="section-heading">Cities (Large Dataset) <a href="https://github.com/JedWatson/react-select/tree/v1.x/examples/src/components/Virtualized.js">(Source)</a></h3>
-				<VirtualizedSelect ref="citySelect"
+				<VirtualizedSelect
 					options={options}
 					simpleValue
 					clearable

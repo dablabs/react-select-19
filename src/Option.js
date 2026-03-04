@@ -56,17 +56,19 @@ class Option extends React.Component {
 	}
 
 	render () {
-		const { option, instancePrefix, optionIndex } = this.props;
+		const { option, instancePrefix, optionIndex, innerRef } = this.props;
 		const className = classNames(this.props.className, option.className);
 
 		return option.disabled ? (
 			<div className={className}
+				ref={innerRef}
 				onMouseDown={blockEvent}
 				onClick={blockEvent}>
 				{this.props.children}
 			</div>
 		) : (
 			<div className={className}
+				ref={innerRef}
 				style={option.style}
 				role="option"
 				aria-label={option.label}
@@ -87,6 +89,7 @@ class Option extends React.Component {
 Option.propTypes = {
 	children: PropTypes.node,
 	className: PropTypes.string,             // className (based on mouse position)
+	innerRef: PropTypes.func,               // callback that provides this option's DOM node
 	instancePrefix: PropTypes.string.isRequired,  // unique prefix for the ids (used for aria)
 	isDisabled: PropTypes.bool,              // the option is disabled
 	isFocused: PropTypes.bool,               // the option is focused

@@ -125,27 +125,27 @@ var menuRenderer = function menuRenderer(_ref) {
 			'is-disabled': option.disabled
 		});
 
-		return React__default.createElement(
-			Option,
-			{
-				className: optionClass,
-				focusOption: focusOption,
-				inputValue: inputValue,
-				instancePrefix: instancePrefix,
-				isDisabled: option.disabled,
+			return React__default.createElement(
+				Option,
+				{
+					className: optionClass,
+					focusOption: focusOption,
+					innerRef: function innerRef(ref) {
+						if (onOptionRef) onOptionRef(ref, isFocused);
+					},
+					inputValue: inputValue,
+					instancePrefix: instancePrefix,
+					isDisabled: option.disabled,
 				isFocused: isFocused,
 				isSelected: isSelected,
 				key: 'option-' + i + '-' + option[valueKey],
-				onFocus: onFocus,
-				onSelect: onSelect,
-				option: option,
-				optionIndex: i,
-				ref: function ref(_ref2) {
-					onOptionRef(_ref2, isFocused);
+					onFocus: onFocus,
+					onSelect: onSelect,
+					option: option,
+					optionIndex: i,
+					removeValue: removeValue,
+					selectValue: selectValue
 				},
-				removeValue: removeValue,
-				selectValue: selectValue
-			},
 			optionRenderer(option, i, inputValue)
 		);
 	});
@@ -481,19 +481,22 @@ var Option = function (_React$Component) {
 			var _props = this.props,
 			    option = _props.option,
 			    instancePrefix = _props.instancePrefix,
-			    optionIndex = _props.optionIndex;
+			    optionIndex = _props.optionIndex,
+			    innerRef = _props.innerRef;
 
 			var className = classNames(this.props.className, option.className);
 
 			return option.disabled ? React__default.createElement(
 				'div',
 				{ className: className,
+					ref: innerRef,
 					onMouseDown: blockEvent,
 					onClick: blockEvent },
 				this.props.children
 			) : React__default.createElement(
 				'div',
 				{ className: className,
+					ref: innerRef,
 					style: option.style,
 					role: 'option',
 					'aria-label': option.label,
@@ -515,6 +518,7 @@ var Option = function (_React$Component) {
 Option.propTypes = {
 	children: PropTypes.node,
 	className: PropTypes.string, // className (based on mouse position)
+	innerRef: PropTypes.func, // callback that provides this option's DOM node
 	instancePrefix: PropTypes.string.isRequired, // unique prefix for the ids (used for aria)
 	isDisabled: PropTypes.bool, // the option is disabled
 	isFocused: PropTypes.bool, // the option is focused
@@ -768,10 +772,11 @@ var Select$1 = function (_React$Component) {
 	}, {
 		key: 'componentDidUpdate',
 		value: function componentDidUpdate(prevProps, prevState) {
+			var focusedOptionNode = this.getFocusedOptionNode();
+
 			// focus to the selected option
-			if (this.menu && this.focused && this.state.isOpen && !this.hasScrolledToOption) {
-				var focusedOptionNode = reactDom.findDOMNode(this.focused);
-				var menuNode = reactDom.findDOMNode(this.menu);
+			if (this.menu && focusedOptionNode && this.state.isOpen && !this.hasScrolledToOption) {
+				var menuNode = this.menu;
 
 				var scrollTop = menuNode.scrollTop;
 				var scrollBottom = scrollTop + menuNode.offsetHeight;
@@ -790,10 +795,10 @@ var Select$1 = function (_React$Component) {
 				this.hasScrolledToOption = false;
 			}
 
-			if (this._scrollToFocusedOptionOnUpdate && this.focused && this.menu) {
+			if (this._scrollToFocusedOptionOnUpdate && focusedOptionNode && this.menu) {
 				this._scrollToFocusedOptionOnUpdate = false;
-				var focusedDOM = reactDom.findDOMNode(this.focused);
-				var menuDOM = reactDom.findDOMNode(this.menu);
+				var focusedDOM = focusedOptionNode;
+				var menuDOM = this.menu;
 				var focusedRect = focusedDOM.getBoundingClientRect();
 				var menuRect = menuDOM.getBoundingClientRect();
 				if (focusedRect.bottom > menuRect.bottom) {
@@ -1007,9 +1012,10 @@ var Select$1 = function (_React$Component) {
 					isOpen: false,
 					isPseudoFocused: this.state.isFocused && !this.props.multi
 				});
+				}
+				this.hasScrolledToOption = false;
+				this.focused = null;
 			}
-			this.hasScrolledToOption = false;
-		}
 	}, {
 		key: 'handleInputFocus',
 		value: function handleInputFocus(event) {
@@ -1698,14 +1704,26 @@ var Select$1 = function (_React$Component) {
 				return options;
 			}
 		}
-	}, {
-		key: 'onOptionRef',
-		value: function onOptionRef(ref, isFocused) {
-			if (isFocused) {
-				this.focused = ref;
+		}, {
+			key: 'getFocusedOptionNode',
+			value: function getFocusedOptionNode() {
+				if (!this.menu) return null;
+				if (this.focused && this.menu.contains(this.focused)) {
+					return this.focused;
+				}
+				return this.menu.querySelector('.Select-option.is-focused');
 			}
-		}
-	}, {
+		}, {
+			key: 'onOptionRef',
+			value: function onOptionRef(ref, isFocused) {
+				var optionNode = ref && ref.nodeType === 1 ? ref : null;
+				if (isFocused) {
+					this.focused = optionNode;
+				} else if (this.focused === optionNode) {
+					this.focused = null;
+				}
+			}
+		}, {
 		key: 'renderMenu',
 		value: function renderMenu(options, valueArray, focusedOption) {
 			if (options && options.length) {
@@ -1747,25 +1765,21 @@ var Select$1 = function (_React$Component) {
 				var value = valueArray.map(function (i) {
 					return stringifyValue(i[_this7.props.valueKey]);
 				}).join(this.props.delimiter);
-				return React__default.createElement('input', {
-					disabled: this.props.disabled,
-					name: this.props.name,
-					ref: function ref(_ref3) {
-						return _this7.value = _ref3;
-					},
-					type: 'hidden',
-					value: value
-				});
+					return React__default.createElement('input', {
+						disabled: this.props.disabled,
+						name: this.props.name,
+						type: 'hidden',
+						value: value
+					});
 			}
 			return valueArray.map(function (item, index) {
-				return React__default.createElement('input', {
-					disabled: _this7.props.disabled,
-					key: 'hidden.' + index,
-					name: _this7.props.name,
-					ref: 'value' + index,
-					type: 'hidden',
-					value: stringifyValue(item[_this7.props.valueKey])
-				});
+					return React__default.createElement('input', {
+						disabled: _this7.props.disabled,
+						key: 'hidden.' + index,
+						name: _this7.props.name,
+						type: 'hidden',
+						value: stringifyValue(item[_this7.props.valueKey])
+					});
 			});
 		}
 	}, {

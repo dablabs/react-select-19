@@ -7,7 +7,6 @@ import AutosizeInput from 'react-input-autosize';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
-import { findDOMNode } from 'react-dom';
 
 import defaultArrowRenderer from './utils/defaultArrowRenderer';
 import defaultClearRenderer from './utils/defaultClearRenderer';
@@ -147,10 +146,11 @@ class Select extends React.Component {
 	}
 
 	componentDidUpdate (prevProps, prevState) {
+		const focusedOptionNode = this.getFocusedOptionNode();
+
 		// focus to the selected option
-		if (this.menu && this.focused && this.state.isOpen && !this.hasScrolledToOption) {
-			const focusedOptionNode = findDOMNode(this.focused);
-			let menuNode = findDOMNode(this.menu);
+		if (this.menu && focusedOptionNode && this.state.isOpen && !this.hasScrolledToOption) {
+			const menuNode = this.menu;
 
 			const scrollTop = menuNode.scrollTop;
 			const scrollBottom = scrollTop + menuNode.offsetHeight;
@@ -169,10 +169,10 @@ class Select extends React.Component {
 			this.hasScrolledToOption = false;
 		}
 
-		if (this._scrollToFocusedOptionOnUpdate && this.focused && this.menu) {
+		if (this._scrollToFocusedOptionOnUpdate && focusedOptionNode && this.menu) {
 			this._scrollToFocusedOptionOnUpdate = false;
-			const focusedDOM = findDOMNode(this.focused);
-			let menuDOM = findDOMNode(this.menu);
+			const focusedDOM = focusedOptionNode;
+			const menuDOM = this.menu;
 			const focusedRect = focusedDOM.getBoundingClientRect();
 			const menuRect = menuDOM.getBoundingClientRect();
 			if (focusedRect.bottom > menuRect.bottom) {
@@ -377,6 +377,7 @@ class Select extends React.Component {
 			});
 		}
 		this.hasScrolledToOption = false;
+		this.focused = null;
 	}
 
 	handleInputFocus (event) {
@@ -565,6 +566,14 @@ class Select extends React.Component {
 
 	getOptionLabel (op) {
 		return op[this.props.labelKey];
+	}
+
+	getFocusedOptionNode () {
+		if (!this.menu) return null;
+		if (this.focused && this.menu.contains(this.focused)) {
+			return this.focused;
+		}
+		return this.menu.querySelector('.Select-option.is-focused');
 	}
 
 	/**
@@ -1003,8 +1012,11 @@ class Select extends React.Component {
 	}
 
 	onOptionRef(ref, isFocused) {
+		const optionNode = ref && ref.nodeType === 1 ? ref : null;
 		if (isFocused) {
-			this.focused = ref;
+			this.focused = optionNode;
+		} else if (this.focused === optionNode) {
+			this.focused = null;
 		}
 	}
 
@@ -1047,7 +1059,6 @@ class Select extends React.Component {
 				<input
 					disabled={this.props.disabled}
 					name={this.props.name}
-					ref={ref => this.value = ref}
 					type="hidden"
 					value={value}
 				/>
@@ -1058,7 +1069,6 @@ class Select extends React.Component {
 				disabled={this.props.disabled}
 				key={`hidden.${index}`}
 				name={this.props.name}
-				ref={`value${index}`}
 				type="hidden"
 				value={stringifyValue(item[this.props.valueKey])}
 			/>

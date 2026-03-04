@@ -35,6 +35,7 @@ const menuRenderer = ({
 			<Option
 				className={optionClass}
 				focusOption={focusOption}
+				innerRef={ref => { if (onOptionRef) onOptionRef(ref, isFocused); }}
 				inputValue={inputValue}
 				instancePrefix={instancePrefix}
 				isDisabled={option.disabled}
@@ -45,7 +46,6 @@ const menuRenderer = ({
 				onSelect={onSelect}
 				option={option}
 				optionIndex={i}
-				ref={ref => { onOptionRef(ref, isFocused); }}
 				removeValue={removeValue}
 				selectValue={selectValue}
 			>
